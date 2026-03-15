@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>KPSS Komuta Merkezi</title>
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="KPSS">
+<meta name="theme-color" content="#f0a500">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="512x512" href="icon-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"
+  onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js';document.head.appendChild(s);">
+</script>
+<style>
+:root {
+  --bg-primary:#0a0c0f; --bg-secondary:#111418; --bg-panel:#161b22; --bg-card:#1c2128;
+  --border:#2d333b; --border-accent:#3d444d;
+  --text-primary:#e6edf3; --text-secondary:#8b949e; --text-muted:#484f58;
+  --accent:#f0a500; --accent-glow:rgba(240,165,0,0.15);
+  --green:#3fb950; --green-dim:#1f6028; --red:#f85149; --red-dim:#6b1d1a;
+  --blue:#58a6ff; --blue-dim:#1d3d6e; --purple:#bc8cff; --danger:#ff7b72;
+  --radius:6px; --font-display:'Bebas Neue',sans-serif;
+  --font-mono:'IBM Plex Mono',monospace; --font-body:'IBM Plex Sans',sans-serif;
+}
+.light-mode {
+  --bg-primary:#f4f1eb; --bg-secondary:#ece8df; --bg-panel:#e4dfd4; --bg-card:#dbd5c8;
+  --border:#c5bfb2; --border-accent:#b0a899;
+  --text-primary:#1a1714; --text-secondary:#5a5550; --text-muted:#9a9590;
+  --accent:#c47a00; --accent-glow:rgba(196,122,0,0.12);
+  --green:#256d2a; --green-dim:#c8e8ca; --red:#b91c1c; --red-dim:#f8d0ce;
+  --blue:#1d4ed8; --blue-dim:#dbeafe; --purple:#7c3aed; --danger:#dc2626;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-body);background:var(--bg-primary);color:var(--text-primary);min-height:100vh;transition:background .3s,color .3s}
+::-webkit-scrollbar{width:6px} ::-webkit-scrollbar-track{background:var(--bg-secondary)} ::-webkit-scrollbar-thumb{background:var(--border-accent);border-radius:3px}
+.header{background:var(--bg-secondary);border-bottom:1px solid var(--border);padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:56px;position:sticky;top:0;z-index:100}
+.header-brand{display:flex;align-items:center;gap:12px}
+.brand-icon{width:32px;height:32px;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:16px;color:#000;font-weight:700;border-radius:4px}
+.brand-title{font-family:var(--font-display);font-size:22px;letter-spacing:2px}
+.brand-sub{font-family:var(--font-mono);font-size:10px;color:var(--accent);letter-spacing:1px}
+.theme-btn{background:var(--bg-card);border:1px solid var(--border);color:var(--text-secondary);padding:6px 14px;border-radius:var(--radius);cursor:pointer;font-family:var(--font-mono);font-size:11px;letter-spacing:1px;transition:all .2s}
+.theme-btn:hover{border-color:var(--accent);color:var(--accent)}
+.nav-tabs{background:var(--bg-secondary);border-bottom:1px solid var(--border);display:flex;padding:0 24px;gap:2px}
+.nav-tab{padding:10px 20px;cursor:pointer;font-family:var(--font-mono);font-size:12px;letter-spacing:1px;color:var(--text-secondary);border-bottom:2px solid transparent;transition:all .2s;text-transform:uppercase;user-select:none}
+.nav-tab:hover{color:var(--text-primary)} .nav-tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.main{padding:24px;max-width:1400px;margin:0 auto}
+.page{display:none} .page.active{display:block;animation:fadeIn .2s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.mb16{margin-bottom:16px}
+.stat-card{background:var(--bg-panel);border:1px solid var(--border);border-radius:var(--radius);padding:20px;position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--accent)}
+.stat-card.green::before{background:var(--green)} .stat-card.blue::before{background:var(--blue)}
+.stat-label{font-family:var(--font-mono);font-size:10px;letter-spacing:2px;color:var(--text-muted);text-transform:uppercase;margin-bottom:8px}
+.stat-value{font-family:var(--font-display);font-size:36px;line-height:1}
+.stat-sub{font-size:12px;color:var(--text-secondary);margin-top:4px}
+.mufr-panel{background:var(--bg-panel);border:1px solid var(--border);border-radius:var(--radius);padding:20px 24px;margin-bottom:16px;position:relative;overflow:hidden}
+.mufr-panel::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,#3fb950,#58a6ff,#bc8cff)}
+.mufr-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.mufr-label{font-family:var(--font-mono);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text-muted)}
+.mufr-sub{font-size:12px;color:var(--text-secondary);margin-top:3px}
+.mufr-pct{font-family:var(--font-display);font-size:30px;color:var(--green);line-height:1}
+.mufr-track{width:100%;height:12px;background:var(--border);border-radius:99px;overflow:hidden;margin-bottom:12px}
+.mufr-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#3fb950,#58a6ff);transition:width .7s cubic-bezier(.4,0,.2,1)}
+.mufr-chips{display:flex;gap:14px;flex-wrap:wrap}
+.mufr-chip{display:flex;align-items:center;gap:5px;font-family:var(--font-mono);font-size:10px;color:var(--text-secondary)}
+.mufr-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.panel{background:var(--bg-panel);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:16px}
+.panel-header{padding:12px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--bg-card)}
+.panel-title{font-family:var(--font-mono);font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--text-secondary)}
+.panel-body{padding:20px}
+.form-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px}
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-label{font-family:var(--font-mono);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-muted)}
+.form-input{background:var(--bg-card);border:1px solid var(--border);color:var(--text-primary);padding:8px 12px;border-radius:var(--radius);font-family:var(--font-mono);font-size:13px;transition:border-color .2s;width:100%}
+.form-input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
+.net-group{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:16px}
+.net-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:12px}
+.net-card-label{font-family:var(--font-mono);font-size:10px;letter-spacing:1px;color:var(--text-muted);margin-bottom:8px;text-transform:uppercase}
+.net-inputs{display:flex;gap:6px;align-items:center}
+.net-num{width:44px;text-align:center;background:var(--bg-secondary);border:1px solid var(--border);color:var(--text-primary);padding:6px 4px;border-radius:4px;font-family:var(--font-mono);font-size:13px}
+.net-num:focus{outline:none;border-color:var(--accent)}
+.net-divider{color:var(--text-muted);font-family:var(--font-mono);font-size:11px}
+.net-result{font-family:var(--font-display);font-size:20px;color:var(--accent);text-align:center;margin-top:6px}
+.toplam-net-box{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:14px;display:flex;align-items:center;justify-content:space-between}
+.toplam-net-val{font-family:var(--font-display);font-size:40px;color:var(--accent)}
+/* YANLIŞ KONU — 10 select, compact */
+.yk-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.yk-col label{font-family:var(--font-mono);font-size:10px;color:var(--text-muted);display:block;margin-bottom:5px;text-transform:uppercase;letter-spacing:1px}
+.yk-sel{width:100%;background:var(--bg-secondary);border:1px solid var(--border);color:var(--text-primary);padding:5px 7px;border-radius:4px;font-size:11px;font-family:var(--font-body);margin-bottom:4px;transition:border-color .2s}
+.yk-sel:focus{outline:none;border-color:var(--accent)}
+.yk-sel option{background:var(--bg-secondary)}
+.btn{padding:10px 20px;border-radius:var(--radius);font-family:var(--font-mono);font-size:12px;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;transition:all .2s;border:none;font-weight:600}
+.btn-primary{background:var(--accent);color:#000} .btn-primary:hover{background:#ffc107;transform:translateY(-1px)}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--text-secondary)} .btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+.btn-danger{background:transparent;border:1px solid var(--red-dim);color:var(--red);padding:6px 12px;border-radius:var(--radius);font-family:var(--font-mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all .2s;font-weight:600}
+.btn-danger:hover{background:var(--red-dim)}
+.btn-export{background:transparent;border:1px solid var(--green-dim);color:var(--green);padding:8px 16px;border-radius:var(--radius);font-family:var(--font-mono);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;transition:all .2s;font-weight:600}
+.btn-export:hover{background:var(--green-dim);transform:translateY(-1px)}
+.deneme-item{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;transition:border-color .2s}
+.deneme-item:hover{border-color:var(--border-accent)}
+.deneme-title{font-weight:600;font-size:14px}
+.deneme-meta{font-family:var(--font-mono);font-size:11px;color:var(--text-secondary);margin-top:3px}
+.deneme-nets{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.net-badge{text-align:center;min-width:46px}
+.net-badge-lbl{font-family:var(--font-mono);font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--text-muted)}
+.net-badge-val{font-family:var(--font-display);font-size:18px}
+.nv-good{color:var(--green)} .nv-mid{color:var(--accent)} .nv-bad{color:var(--red)}
+.ders-tag{display:inline-block;padding:2px 7px;border-radius:3px;font-family:var(--font-mono);font-size:10px;letter-spacing:1px;text-transform:uppercase;font-weight:600;margin-right:3px;margin-bottom:3px}
+.tag-turkce{background:var(--blue-dim);color:var(--blue)}
+.tag-matematik{background:var(--green-dim);color:var(--green)}
+.tag-tarih{background:rgba(188,140,255,0.15);color:var(--purple)}
+.tag-cografya{background:rgba(248,81,73,0.15);color:var(--red)}
+.tag-vatandaslik{background:rgba(240,165,0,0.15);color:var(--accent)}
+.alert{padding:14px 18px;border-radius:var(--radius);margin-bottom:10px;display:flex;align-items:flex-start;gap:12px}
+.alert-danger{background:rgba(248,81,73,0.08);border:1px solid rgba(248,81,73,0.25)}
+.alert-icon{font-size:18px;flex-shrink:0;margin-top:1px}
+.alert-title{font-family:var(--font-mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--danger);margin-bottom:4px;font-weight:600}
+.alert-text{font-size:13px;color:var(--text-secondary)}
+.chart-wrap{position:relative;height:260px;width:100%}
+.konu-section{margin-bottom:14px}
+.konu-ders-hdr{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);cursor:pointer;margin-bottom:4px;transition:border-color .2s;user-select:none}
+.konu-ders-hdr:hover{border-color:var(--border-accent)}
+.konu-ders-name{font-weight:600;font-size:14px;flex:1}
+.konu-pbar{width:80px;height:4px;background:var(--border);border-radius:2px;overflow:hidden}
+.konu-pbar-fill{height:100%;border-radius:2px;transition:width .4s}
+.konu-list{display:none;padding:4px 0 0 14px}
+.konu-list.open{display:block}
+.konu-item{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:var(--radius);cursor:pointer;transition:background .15s;margin-bottom:2px;user-select:none}
+.konu-item:hover{background:var(--bg-card)}
+.konu-cb{width:16px;height:16px;border:2px solid var(--border-accent);border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:10px;color:#000;background:transparent;transition:all .15s;flex-shrink:0}
+.konu-item.done .konu-cb{background:var(--green);border-color:var(--green)}
+.konu-name{font-size:13px;color:var(--text-secondary)}
+.konu-item.done .konu-name{color:var(--text-muted);text-decoration:line-through}
+.empty{text-align:center;padding:48px 20px;color:var(--text-muted)}
+.empty-icon{font-size:48px;margin-bottom:12px;opacity:.5}
+.empty-title{font-family:var(--font-display);font-size:24px;letter-spacing:2px;color:var(--text-secondary);margin-bottom:8px}
+.empty-text{font-size:13px}
+.section-title{font-family:var(--font-display);font-size:28px;letter-spacing:2px;margin-bottom:4px}
+.section-sub{font-family:var(--font-mono);font-size:11px;color:var(--text-muted);letter-spacing:1px;margin-bottom:20px}
+.flex-between{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+@media(max-width:900px){.grid-3,.net-group,.yk-grid{grid-template-columns:1fr 1fr}.form-row{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.grid-3,.grid-2,.net-group,.yk-grid,.form-row{grid-template-columns:1fr}.deneme-nets{flex-wrap:wrap;gap:8px}}
+</style>
+</head>
+<body>
+<header class="header">
+  <div class="header-brand">
+    <div class="brand-icon">K</div>
+    <div>
+      <div class="brand-title">KPSS KOMUTA</div>
+      <div class="brand-sub">DENEME TAK&#304;P &amp; ANAL&#304;Z S&#304;STEM&#304;</div>
+    </div>
+  </div>
+  <button class="theme-btn" id="theme-btn" onclick="toggleTheme()">&#9728; AYDINLIK MOD</button>
+</header>
+<nav class="nav-tabs" id="nav-tabs">
+  <div class="nav-tab active" data-page="dashboard">&#128202; Dashboard</div>
+  <div class="nav-tab" data-page="deneme-gir">&#10010; Deneme Gir</div>
+  <div class="nav-tab" data-page="denemeler">&#128203; Denemeler</div>
+  <div class="nav-tab" data-page="konular">&#128218; Konu Takip</div>
+</nav>
+<main class="main">
+
+  <!-- DASHBOARD -->
+  <div id="page-dashboard" class="page active">
+    <div class="flex-between">
+      <div><div class="section-title">GENEL DURUM</div><div class="section-sub">TÜM DENEMELERIN ANALIZI</div></div>
+    </div>
+    <div class="mufr-panel">
+      <div class="mufr-top">
+        <div>
+          <div class="mufr-label">&#128218; Genel Müfredat Tamamlanma Yüzdesi</div>
+          <div class="mufr-sub" id="mufr-sub">0 / 0 konu tamamlandı</div>
+        </div>
+        <div class="mufr-pct" id="mufr-pct">%0</div>
+      </div>
+      <div class="mufr-track"><div class="mufr-fill" id="mufr-fill" style="width:0%"></div></div>
+      <div class="mufr-chips" id="mufr-chips"></div>
+    </div>
+    <div class="grid-3 mb16">
+      <div class="stat-card blue"><div class="stat-label">Toplam Deneme</div><div class="stat-value" id="stat-toplam">0</div><div class="stat-sub">kayıt</div></div>
+      <div class="stat-card green"><div class="stat-label">En Yüksek Net</div><div class="stat-value" id="stat-max">&#8212;</div><div class="stat-sub" id="stat-max-sub">henüz deneme yok</div></div>
+      <div class="stat-card"><div class="stat-label">Ortalama Net (Son 5)</div><div class="stat-value" id="stat-ort">&#8212;</div><div class="stat-sub">deneme ortalaması</div></div>
+    </div>
+    <div class="grid-2 mb16">
+      <div class="panel">
+        <div class="panel-header"><span class="panel-title">Gelişim &#8212; Son 10 Deneme</span></div>
+        <div class="panel-body"><div class="chart-wrap"><canvas id="gelisimChart"></canvas></div></div>
+      </div>
+      <div class="panel">
+        <div class="panel-header"><span class="panel-title">Ders Bazlı Ortalama Net</span></div>
+        <div class="panel-body"><div class="chart-wrap"><canvas id="dersChart"></canvas></div></div>
+      </div>
+    </div>
+    <div id="acil-container"></div>
+    <div class="panel">
+      <div class="panel-header"><span class="panel-title">Son Denemeler</span></div>
+      <div class="panel-body" id="son-list"><div class="empty"><div class="empty-icon">&#128202;</div><div class="empty-title">VERİ YOK</div><div class="empty-text">Henüz deneme girilmedi.</div></div></div>
+    </div>
+  </div>
+
+  <!-- DENEME GİR -->
+  <div id="page-deneme-gir" class="page">
+    <div class="section-title">YENİ DENEME</div>
+    <div class="section-sub">SONUÇLARI GİR VE ANALİZ ET</div>
+    <div class="panel">
+      <div class="panel-header"><span class="panel-title">Deneme Bilgileri</span></div>
+      <div class="panel-body">
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Yayın / Kaynak Adı</label><input class="form-input" id="f-yayin" placeholder="Örn: İSEM, Pegem, Hoca Webde..."></div>
+          <div class="form-group"><label class="form-label">Tarih</label><input class="form-input" type="date" id="f-tarih"></div>
+          <div class="form-group"><label class="form-label">Süre (Dakika)</label><input class="form-input" type="number" id="f-sure" placeholder="120" min="0"></div>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-header"><span class="panel-title">Ders Bazlı Doğru / Yanlış</span></div>
+      <div class="panel-body">
+        <div class="net-group" id="net-group"></div>
+        <div class="toplam-net-box">
+          <div>
+            <div style="font-family:var(--font-mono);font-size:10px;letter-spacing:2px;color:var(--text-muted);text-transform:uppercase;margin-bottom:4px">Toplam Net</div>
+            <div class="toplam-net-val" id="toplam-net-val">0.00</div>
+          </div>
+          <div style="font-family:var(--font-mono);font-size:11px;color:var(--text-secondary);text-align:right">D &minus; (Y &divide; 4)</div>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-header"><span class="panel-title">Yanlış Yapılan Konular</span></div>
+      <div class="panel-body">
+        <p style="font-size:13px;color:var(--text-secondary);margin-bottom:14px;">Her ders için en fazla <strong>10</strong> yanlış konu seçebilirsiniz.</p>
+        <div class="yk-grid" id="yk-grid"></div>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:8px">
+      <button class="btn btn-ghost" onclick="clearForm()">TEMİZLE</button>
+      <button class="btn btn-primary" onclick="kaydetDeneme()">KAYDET &#8594;</button>
+    </div>
+  </div>
+
+  <!-- DENEMELER -->
+  <div id="page-denemeler" class="page">
+    <div class="flex-between">
+      <div><div class="section-title">TÜM DENEMELER</div><div class="section-sub">KAYDEDİLEN TÜM SONUÇLAR</div></div>
+      <button class="btn-export" onclick="exportCSV()">&#11015; CSV OLARAK İNDİR</button>
+    </div>
+    <div id="tum-list"></div>
+  </div>
+
+  <!-- KONULAR -->
+  <div id="page-konular" class="page">
+    <div class="flex-between">
+      <div><div class="section-title">KONU TAKİBİ</div><div class="section-sub">TAMAMLANAN KONULARI İŞARETLE</div></div>
+      <div id="konu-genel" style="font-family:var(--font-display);font-size:20px;color:var(--green)">%0</div>
+    </div>
+    <div id="konu-tree"></div>
+  </div>
+
+</main>
+<script>
+/* ═══════════════════════════════════════════════════
+   KPSS LİSANS MÜFREDATI — KitapSec / ÖSYM 2026
+═══════════════════════════════════════════════════ */
+var DERSLER = [
+  {
+    id:'turkce', ad:'Türkçe', renk:'#58a6ff', tag:'tag-turkce', emoji:'&#128214;',
+    konular:[
+      'Sözcükte Anlam — Gerçek/Mecaz/Terimsel Anlam',
+      'Söz Sanatları (Benzetme, İstiare, Kişileştirme)',
+      'Sözcükler Arası Anlam İlişkileri (Eş/Zıt/Sesteş)',
+      'Kalıplaşmış Söz Öbekleri, Deyimler, Atasözleri',
+      'Cümlede Anlam ve Yorum',
+      'Cümlenin İletisi ve Vurgusu',
+      'Anlam İlişkilerine Göre Cümleler (Neden-Sonuç, Amaç)',
+      'Öznel/Nesnel Anlatım, Tanım Cümleleri',
+      'Paragrafın Yapısı ve Bölümleri',
+      'Paragrafta Ana Düşünce ve Yardımcı Düşünceler',
+      'Paragrafta Anlatım Biçimleri (Açıklayıcı, Tartışmacı)',
+      'Düşünceyi Geliştirme Yolları (Tanımlama, Karşılaştırma)',
+      'Ses Bilgisi — Ünlü Uyumları ve Ses Olayları',
+      'Ünsüz Değişimi, Ses Düşmesi, Ses Türemesi',
+      'Yapı Bilgisi — Kök, Gövde, Yap. ve Çek. Ekleri',
+      'Sözcük Türleri — İsim, Zamir, Sıfat',
+      'Sözcük Türleri — Zarf, Edat, Bağlaç, Ünlem',
+      'Fiil — Kip, Kişi, Çatı, Olumsuzluk',
+      'Fiilimsiler (İsim-fiil, Sıfat-fiil, Zarf-fiil)',
+      'Cümle Ögeleri (Yüklem, Özne, Nesne, Tümleçler)',
+      'Cümle Türleri (Yapı, Yüklem, Öge Dizilişi)',
+      'Yazım Kuralları — Büyük Harf, Kısaltmalar, Sayılar',
+      'Yazım Kuralları — Birleşik Kelimeler, Ses Olayları',
+      'Noktalama İşaretleri (Nokta, Virgül, Tırnak vb.)',
+      'Anlatım Bozuklukları — Anlama Dayalı',
+      'Anlatım Bozuklukları — Dil Bilgisine Dayalı',
+      'Sözel Mantık ve Muhakeme'
+    ]
+  },
+  {
+    id:'matematik', ad:'Matematik', renk:'#3fb950', tag:'tag-matematik', emoji:'&#128290;',
+    konular:[
+      'Temel Kavramlar ve Çözümleme',
+      'Sayı Kümeleri — Doğal, Tam Sayılar',
+      'Bölünebilme Kuralları ve Asal Sayılar',
+      'EBOB — EKOK',
+      'Rasyonel Sayılar ve Kesirler',
+      'Ondalıklı Sayılar',
+      'Basit Eşitsizlikler',
+      'Mutlak Değer',
+      'Üslü Sayılar',
+      'Köklü Sayılar',
+      'Çarpanlara Ayırma',
+      'Denklem Çözme',
+      'Oran — Orantı',
+      'Sayı Problemleri',
+      'Yaş Problemleri',
+      'Hareket Problemleri',
+      'Yüzde, Kâr-Zarar, Faiz Problemleri',
+      'Karışım, İşçi, Havuz Problemleri',
+      'Kümeler',
+      'Bağıntı ve Fonksiyon',
+      'İşlem — Modüler Aritmetik',
+      'Permütasyon ve Kombinasyon',
+      'Olasılık',
+      'Tablo ve Grafik Yorumlama',
+      'Sayısal Mantık',
+      'Geometri — Üçgenler, Dörtgenler, Çokgenler',
+      'Geometri — Çember, Daire, Analitik Geometri'
+    ]
+  },
+  {
+    id:'tarih', ad:'Tarih', renk:'#bc8cff', tag:'tag-tarih', emoji:'&#127963;',
+    konular:[
+      'İslamiyet Öncesi Türk Tarihi ve Kültürü',
+      'İlk Türk-İslam Devletleri ve Kültürü',
+      'Osmanlı Devleti Kuruluş ve Yükseliş Dönemi',
+      'Osmanlı Devleti Kültür ve Uygarlığı',
+      'XVII. Yüzyıl Osmanlı — Duraklama Dönemi',
+      'XVIII. Yüzyıl Osmanlı — Gerileme Dönemi',
+      'XIX. Yüzyıl Osmanlı — Dağılma Dönemi',
+      'XX. Yüzyılda Osmanlı Devleti',
+      'Kurtuluş Savaşı Hazırlık Dönemi',
+      'I. TBMM Dönemi',
+      'Kurtuluş Savaşı Muharebeler Dönemi',
+      'Lozan Antlaşması',
+      'Siyasi İnkılaplar (Cumhuriyet, Halifelik vb.)',
+      'Hukuk, Eğitim ve Kültür İnkılapları',
+      'Ekonomik ve Toplumsal İnkılaplar',
+      'Atatürk İlkeleri (Cumhuriyetçilik, Milliyetçilik vb.)',
+      'Atatürk Dönemi İç Politika',
+      'Atatürk Dönemi Dış Politika (Lozan Sonrası)',
+      'Atatürk Sonrası Dönem ve Türkiye',
+      'Çağdaş Türk ve Dünya Tarihi'
+    ]
+  },
+  {
+    id:'cografya', ad:'Coğrafya', renk:'#f85149', tag:'tag-cografya', emoji:'&#127757;',
+    konular:[
+      'Türkiye\'nin Coğrafi Konumu (Mutlak ve Göreceli)',
+      'Türkiye\'nin Jeopolitiği',
+      'Türkiye\'nin Yer Şekilleri ve Jeolojik Yapısı',
+      'Türkiye\'nin Platoları, Ovaları ve Kıyı Tipleri',
+      'Türkiye\'nin Su Varlığı (Göller, Akarsular)',
+      'Türkiye\'de Doğal Afetler',
+      'Türkiye\'de İklim Tipleri ve Sıcaklık',
+      'Türkiye\'de Yağış ve Nem',
+      'Türkiye\'nin Bitki Örtüsü',
+      'Türkiye\'de Toprak Oluşumu ve Tipleri',
+      'Türkiye\'de Nüfus Özellikleri ve Dağılışı',
+      'Türkiye\'de Nüfus Politikaları ve Göçler',
+      'Türkiye\'de Yerleşme ve Mesken Tipleri',
+      'Türkiye\'de Tarım ve Arazi Kullanımı',
+      'Türkiye\'de Hayvancılık ve Ormancılık',
+      'Türkiye\'de Madenler ve Enerji Kaynakları',
+      'Türkiye\'de Sanayi',
+      'Türkiye\'de Ulaşım',
+      'Türkiye\'de Ticaret ve Turizm',
+      'Türkiye\'nin Coğrafi Bölgeleri (7 Bölge)'
+    ]
+  },
+  {
+    id:'vatandaslik', ad:'Vatandaşlık', renk:'#f0a500', tag:'tag-vatandaslik', emoji:'&#9878;',
+    konular:[
+      'Hukukun Temel Kavramları ve Hukuk Kaynakları',
+      'Kamu Hukuku Dalları ve Özel Hukuk Dalları',
+      'Devlet Kavramı ve Devlet Biçimleri',
+      'Hükümet Sistemleri (Cumhurbaşkanlığı Sistemi)',
+      'Anayasa Kavramı — Türk Anayasa Tarihi',
+      '1982 Anayasasının Temel İlkeleri ve Özellikleri',
+      '2017 Anayasa Değişiklikleri',
+      'Yasama — TBMM Yapısı, Görev ve Yetkileri',
+      'Yasama İşlemleri ve Denetim Yolları',
+      'Yürütme — Cumhurbaşkanlığı Görev ve Yetkileri',
+      'Yürütme İşlemleri (Kararname, Yönetmelik)',
+      'Yargı — Yüksek Mahkemeler (Anayasa Mah. vb.)',
+      'Hakimler ve Savcılar Kurulu',
+      'Temel Hak ve Özgürlükler — Türleri',
+      'İdare Hukuku ve Kamu Yönetimi',
+      'Yerel Yönetimler (Belediye, İl Özel İdaresi)',
+      'Uluslararası Kuruluşlar (BM, NATO, AB, İKÖ)',
+      'Güncel Bilgiler ve Türkiye\'nin Uluslararası Konumu'
+    ]
+  }
+];
+
+/* ═══ STATE ═══ */
+var denemeler = [];
+var tamamKonular = {};
+var darkMode = true;
+var gelisimChart = null, dersChart = null;
+var YK_SAYISI = 10; // Her ders için seçilebilecek maks yanlış konu
+
+(function(){
+  try{var d=localStorage.getItem('kpss_denemeler');if(d)denemeler=JSON.parse(d);}catch(e){denemeler=[];}
+  try{var k=localStorage.getItem('kpss_konular');if(k)tamamKonular=JSON.parse(k);}catch(e){tamamKonular={};}
+  try{darkMode=localStorage.getItem('kpss_dark')!=='light';}catch(e){}
+})();
+
+/* ═══ INIT ═══ */
+document.addEventListener('DOMContentLoaded',function(){
+  if(!darkMode)document.body.classList.add('light-mode');
+  updateThemeBtn();
+  var tabs=document.querySelectorAll('.nav-tab');
+  for(var i=0;i<tabs.length;i++){(function(t){t.addEventListener('click',function(){switchPage(t.getAttribute('data-page'),t);});})(tabs[i]);}
+  buildNetGroup();
+  buildYKGrid();
+  var te=document.getElementById('f-tarih');
+  if(te){var n=new Date();te.value=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');}
+  renderDashboard();
+  buildKonuTree();
+});
+
+/* ═══ TEMA ═══ */
+function toggleTheme(){
+  darkMode=!darkMode;
+  document.body.classList.toggle('light-mode',!darkMode);
+  try{localStorage.setItem('kpss_dark',darkMode?'dark':'light');}catch(e){}
+  updateThemeBtn(); renderCharts();
+}
+function updateThemeBtn(){var b=document.getElementById('theme-btn');if(b)b.innerHTML=darkMode?'&#9728; AYDINLIK MOD':'&#127769; KARANLIK MOD';}
+
+/* ═══ SAYFA ═══ */
+function switchPage(pid,tabEl){
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active');});
+  document.querySelectorAll('.nav-tab').forEach(function(t){t.classList.remove('active');});
+  var pg=document.getElementById('page-'+pid);if(pg)pg.classList.add('active');
+  if(tabEl)tabEl.classList.add('active');
+  if(pid==='dashboard')renderDashboard();
+  if(pid==='denemeler')renderTumDenemeler();
+  if(pid==='konular')buildKonuTree();
+}
+
+/* ═══ NET GRUB ═══ */
+function buildNetGroup(){
+  var c=document.getElementById('net-group');if(!c)return;
+  var h='';
+  for(var i=0;i<DERSLER.length;i++){
+    var d=DERSLER[i];
+    h+='<div class="net-card"><div class="net-card-label">'+d.emoji+' '+d.ad+'</div>'
+      +'<div class="net-inputs">'
+      +'<input type="number" min="0" class="net-num" id="nd_'+d.id+'" placeholder="D" oninput="hesaplaNet(\''+d.id+'\')">'
+      +'<span class="net-divider">/</span>'
+      +'<input type="number" min="0" class="net-num" id="ny_'+d.id+'" placeholder="Y" oninput="hesaplaNet(\''+d.id+'\')">'
+      +'</div><div class="net-result" id="nr_'+d.id+'">&#8212;</div></div>';
+  }
+  c.innerHTML=h;
+}
+function hesaplaNet(dersId){
+  var dEl=document.getElementById('nd_'+dersId),yEl=document.getElementById('ny_'+dersId),rEl=document.getElementById('nr_'+dersId);
+  var d=(dEl&&dEl.value!=='')?(parseFloat(dEl.value)||0):0;
+  var y=(yEl&&yEl.value!=='')?(parseFloat(yEl.value)||0):0;
+  if(rEl)rEl.textContent=(d-(y/4)).toFixed(2);
+  hesaplaToplam();
+}
+function hesaplaToplam(){
+  var t=0;
+  for(var i=0;i<DERSLER.length;i++){
+    var dEl=document.getElementById('nd_'+DERSLER[i].id),yEl=document.getElementById('ny_'+DERSLER[i].id);
+    var d=(dEl&&dEl.value!=='')?(parseFloat(dEl.value)||0):0;
+    var y=(yEl&&yEl.value!=='')?(parseFloat(yEl.value)||0):0;
+    t+=d-(y/4);
+  }
+  var el=document.getElementById('toplam-net-val');if(el)el.textContent=t.toFixed(2);
+}
+
+/* ═══ YANLIŞ KONU GRİDİ — 10 select ═══ */
+function buildYKGrid(){
+  var c=document.getElementById('yk-grid');if(!c)return;
+  var h='';
+  for(var i=0;i<DERSLER.length;i++){
+    var d=DERSLER[i];
+    h+='<div class="yk-col"><label>'+d.emoji+' '+d.ad+'</label>';
+    for(var k=1;k<=YK_SAYISI;k++){
+      h+='<select class="yk-sel" id="yk_'+d.id+'_'+k+'">'
+        +'<option value="">&#8212; Konu '+k+' &#8212;</option>';
+      for(var j=0;j<d.konular.length;j++){
+        h+='<option value="'+d.konular[j]+'">'+d.konular[j]+'</option>';
+      }
+      h+='</select>';
+    }
+    h+='</div>';
+  }
+  c.innerHTML=h;
+}
+
+/* ═══ KAYDET ═══ */
+function kaydetDeneme(){
+  var yayinEl=document.getElementById('f-yayin'),tarihEl=document.getElementById('f-tarih'),sureEl=document.getElementById('f-sure');
+  var yayin=(yayinEl&&yayinEl.value)?yayinEl.value.trim():'';
+  var tarih=(tarihEl&&tarihEl.value)?tarihEl.value:'';
+  var sure=(sureEl&&sureEl.value)?sureEl.value:'';
+  if(!yayin){alert('Lütfen yayın adını giriniz!');return;}
+  if(!tarih){alert('Lütfen tarih seçiniz!');return;}
+
+  var dersNetler={};
+  for(var i=0;i<DERSLER.length;i++){
+    var d=DERSLER[i];
+    var dEl=document.getElementById('nd_'+d.id),yEl=document.getElementById('ny_'+d.id);
+    var dogru=(dEl&&dEl.value!=='')?(parseFloat(dEl.value)||0):0;
+    var yanlis=(yEl&&yEl.value!=='')?(parseFloat(yEl.value)||0):0;
+    dersNetler[d.id]={dogru:dogru,yanlis:yanlis,net:dogru-(yanlis/4)};
+  }
+  var toplamNet=0;
+  for(var key in dersNetler){if(Object.prototype.hasOwnProperty.call(dersNetler,key))toplamNet+=dersNetler[key].net;}
+
+  // Yanlış konular — ID: yk_{dersId}_{1..10}
+  var yanlisKonular={};
+  for(var i=0;i<DERSLER.length;i++){
+    var d=DERSLER[i],secimler=[];
+    for(var k=1;k<=YK_SAYISI;k++){
+      var sel=document.getElementById('yk_'+d.id+'_'+k);
+      if(sel&&sel.value&&sel.value!=='')secimler.push(sel.value);
+    }
+    if(secimler.length>0)yanlisKonular[d.id]=secimler;
+  }
+
+  var deneme={id:Date.now(),yayin:yayin,tarih:tarih,sure:sure,dersNetler:dersNetler,toplamNet:toplamNet,yanlisKonular:yanlisKonular};
+  denemeler.unshift(deneme);
+  try{localStorage.setItem('kpss_denemeler',JSON.stringify(denemeler));}catch(e){}
+  clearForm();
+  alert('✅ Deneme başarıyla kaydedildi!');
+  switchPage('dashboard',document.querySelector('[data-page="dashboard"]'));
+}
+
+/* ═══ FORM TEMİZLE ═══ */
+function clearForm(){
+  var yEl=document.getElementById('f-yayin'),sEl=document.getElementById('f-sure'),tEl=document.getElementById('f-tarih');
+  if(yEl)yEl.value='';if(sEl)sEl.value='';
+  if(tEl){var n=new Date();tEl.value=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');}
+  for(var i=0;i<DERSLER.length;i++){
+    var d=DERSLER[i];
+    var dEl=document.getElementById('nd_'+d.id),yEl2=document.getElementById('ny_'+d.id),rEl=document.getElementById('nr_'+d.id);
+    if(dEl)dEl.value='';if(yEl2)yEl2.value='';if(rEl)rEl.innerHTML='&#8212;';
+    for(var k=1;k<=YK_SAYISI;k++){var s=document.getElementById('yk_'+d.id+'_'+k);if(s)s.value='';}
+  }
+  var tn=document.getElementById('toplam-net-val');if(tn)tn.textContent='0.00';
+}
+
+/* ═══ DASHBOARD ═══ */
+function renderDashboard(){
+  renderMufredatBar();
+  var el=document.getElementById('stat-toplam');if(el)el.textContent=denemeler.length;
+  if(denemeler.length===0){
+    var mx=document.getElementById('stat-max');if(mx)mx.innerHTML='&#8212;';
+    var or=document.getElementById('stat-ort');if(or)or.innerHTML='&#8212;';
+    var sl=document.getElementById('son-list');
+    if(sl)sl.innerHTML='<div class="empty"><div class="empty-icon">&#128202;</div><div class="empty-title">VERİ YOK</div><div class="empty-text">Henüz deneme girilmedi.</div></div>';
+    var ac=document.getElementById('acil-container');if(ac)ac.innerHTML='';
+    renderCharts();return;
+  }
+  var maxD=denemeler[0];
+  for(var i=1;i<denemeler.length;i++){if(denemeler[i].toplamNet>maxD.toplamNet)maxD=denemeler[i];}
+  var mxEl=document.getElementById('stat-max'),mxSub=document.getElementById('stat-max-sub');
+  if(mxEl)mxEl.textContent=maxD.toplamNet.toFixed(2);
+  if(mxSub)mxSub.textContent=maxD.yayin+' • '+maxD.tarih;
+  var son5=denemeler.slice(0,5),sum=0;
+  for(var i=0;i<son5.length;i++)sum+=son5[i].toplamNet;
+  var orEl=document.getElementById('stat-ort');if(orEl)orEl.textContent=(sum/son5.length).toFixed(2);
+  renderAcilTekrar(); renderSonDenemeler(); renderCharts();
+}
+
+function renderMufredatBar(){
+  var totalK=0;for(var i=0;i<DERSLER.length;i++)totalK+=DERSLER[i].konular.length;
+  var tamSayi=Object.keys(tamamKonular).length;
+  var pct=totalK>0?Math.round((tamSayi/totalK)*100):0;
+  var fe=document.getElementById('mufr-fill'),pe=document.getElementById('mufr-pct'),se=document.getElementById('mufr-sub'),ce=document.getElementById('mufr-chips');
+  if(fe)fe.style.width=pct+'%';if(pe)pe.textContent='%'+pct;
+  if(se)se.textContent=tamSayi+' / '+totalK+' konu tamamlandı';
+  if(ce){
+    var h='';
+    for(var i=0;i<DERSLER.length;i++){
+      var d=DERSLER[i],tam=0;
+      for(var j=0;j<d.konular.length;j++){if(tamamKonular[d.id+'_'+d.konular[j]])tam++;}
+      var dp=Math.round((tam/d.konular.length)*100);
+      h+='<div class="mufr-chip"><div class="mufr-dot" style="background:'+d.renk+'"></div>'
+        +'<span>'+d.emoji+' '+d.ad+': <strong style="color:'+d.renk+'">'+dp+'%</strong></span></div>';
+    }
+    ce.innerHTML=h;
+  }
+}
+
+function renderAcilTekrar(){
+  var sayac={};
+  for(var i=0;i<denemeler.length;i++){
+    var yk=denemeler[i].yanlisKonular;if(!yk||typeof yk!=='object')continue;
+    for(var dId in yk){
+      if(!Object.prototype.hasOwnProperty.call(yk,dId))continue;
+      var liste=yk[dId];if(!Array.isArray(liste))continue;
+      for(var j=0;j<liste.length;j++)sayac[liste[j]]=(sayac[liste[j]]||0)+1;
+    }
+  }
+  var sorted=[];
+  for(var konu in sayac){if(Object.prototype.hasOwnProperty.call(sayac,konu))sorted.push([konu,sayac[konu]]);}
+  sorted.sort(function(a,b){return b[1]-a[1];});
+  var top3=sorted.slice(0,3);
+  var cont=document.getElementById('acil-container');if(!cont)return;
+  if(top3.length===0){cont.innerHTML='';return;}
+  var icons=['&#128308;','&#128992;','&#128993;'];
+  var h='<div class="panel" style="margin-bottom:16px">'
+    +'<div class="panel-header" style="border-color:rgba(248,81,73,0.3)"><span class="panel-title" style="color:var(--red)">&#128680; ACİL TEKRAR ET &#8212; ZAYIF NOKTALAR</span></div>'
+    +'<div class="panel-body" style="display:flex;flex-direction:column;gap:8px">';
+  for(var i=0;i<top3.length;i++){
+    h+='<div class="alert alert-danger"><div class="alert-icon">'+icons[i]+'</div>'
+      +'<div><div class="alert-title">&#9888; ACİL TEKRAR ET &#8212; #'+(i+1)+'</div>'
+      +'<div class="alert-text"><strong>'+top3[i][0]+'</strong> &#8212; <strong>'+top3[i][1]+'</strong> farklı denemede yanlış yapıldı.</div></div></div>';
+  }
+  h+='</div></div>';
+  cont.innerHTML=h;
+}
+
+function renderSonDenemeler(){
+  var son=denemeler.slice(0,5);if(!son.length)return;
+  var h='';
+  for(var i=0;i<son.length;i++){
+    var den=son[i],nc=den.toplamNet>=80?'nv-good':(den.toplamNet>=50?'nv-mid':'nv-bad');
+    h+='<div class="deneme-item"><div><div class="deneme-title">'+den.yayin+'</div>'
+      +'<div class="deneme-meta">&#128197; '+den.tarih+(den.sure?' &#8226; '+den.sure+' dk':'')+'</div></div>'
+      +'<div class="deneme-nets">';
+    for(var j=0;j<DERSLER.length;j++){
+      var d=DERSLER[j],nd=(den.dersNetler&&den.dersNetler[d.id])?den.dersNetler[d.id]:null,net=nd?nd.net:0;
+      var dc=net>=16?'nv-good':(net>=8?'nv-mid':'nv-bad');
+      h+='<div class="net-badge"><div class="net-badge-lbl">'+d.id.slice(0,3).toUpperCase()+'</div><div class="net-badge-val '+dc+'">'+net.toFixed(1)+'</div></div>';
+    }
+    h+='<div class="net-badge" style="border-left:1px solid var(--border);padding-left:12px">'
+      +'<div class="net-badge-lbl">TOPLAM</div><div class="net-badge-val '+nc+'">'+den.toplamNet.toFixed(2)+'</div></div>'
+      +'</div></div>';
+  }
+  var el=document.getElementById('son-list');if(el)el.innerHTML=h;
+}
+
+/* ═══ CHARTS ═══ */
+function renderCharts(){
+  if(typeof Chart==='undefined'){setTimeout(renderCharts,800);return;}
+  var cc={grid:darkMode?'rgba(255,255,255,0.05)':'rgba(0,0,0,0.06)',tick:darkMode?'#8b949e':'#6b7280'};
+  var son10=denemeler.slice(0,10).reverse(),gL=[],gV=[];
+  for(var i=0;i<son10.length;i++){var lbl=son10[i].yayin;if(lbl.length>9)lbl=lbl.slice(0,9);gL.push(lbl);gV.push(parseFloat(son10[i].toplamNet.toFixed(2)));}
+  if(gelisimChart){try{gelisimChart.destroy();}catch(e){} gelisimChart=null;}
+  var c1=document.getElementById('gelisimChart');
+  if(c1){try{gelisimChart=new Chart(c1.getContext('2d'),{type:'line',data:{labels:gL,datasets:[{label:'Toplam Net',data:gV,borderColor:'#f0a500',backgroundColor:'rgba(240,165,0,0.08)',borderWidth:2,pointBackgroundColor:'#f0a500',pointRadius:5,tension:.4,fill:true}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:cc.grid},ticks:{color:cc.tick,font:{family:'IBM Plex Mono',size:10}}},y:{grid:{color:cc.grid},ticks:{color:cc.tick,font:{family:'IBM Plex Mono',size:10}}}}}});}catch(e){}}
+  var dL=[],dV=[],dC=[],dB=[];
+  for(var i=0;i<DERSLER.length;i++){
+    var d=DERSLER[i];dL.push(d.ad);dC.push(d.renk+'55');dB.push(d.renk);
+    if(!denemeler.length){dV.push(0);continue;}
+    var sum=0;for(var j=0;j<denemeler.length;j++){var nd=(denemeler[j].dersNetler&&denemeler[j].dersNetler[d.id])?denemeler[j].dersNetler[d.id]:null;sum+=nd?nd.net:0;}
+    dV.push(parseFloat((sum/denemeler.length).toFixed(2)));
+  }
+  if(dersChart){try{dersChart.destroy();}catch(e){} dersChart=null;}
+  var c2=document.getElementById('dersChart');
+  if(c2){try{dersChart=new Chart(c2.getContext('2d'),{type:'bar',data:{labels:dL,datasets:[{label:'Ort Net',data:dV,backgroundColor:dC,borderColor:dB,borderWidth:2,borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:cc.grid},ticks:{color:cc.tick,font:{family:'IBM Plex Mono',size:10}}},y:{grid:{color:cc.grid},ticks:{color:cc.tick,font:{family:'IBM Plex Mono',size:10}},beginAtZero:true}}}});}catch(e){}}
+}
+
+/* ═══ TÜM DENEMELER ═══ */
+function renderTumDenemeler(){
+  var cont=document.getElementById('tum-list');if(!cont)return;
+  if(!denemeler.length){cont.innerHTML='<div class="empty"><div class="empty-icon">&#128203;</div><div class="empty-title">DENEME YOK</div><div class="empty-text">Henüz kayıt yok.</div></div>';return;}
+  var h='';
+  for(var i=0;i<denemeler.length;i++){
+    var den=denemeler[i],nc=den.toplamNet>=80?'nv-good':(den.toplamNet>=50?'nv-mid':'nv-bad');
+    var ykHtml='';
+    if(den.yanlisKonular&&typeof den.yanlisKonular==='object'){
+      for(var dId in den.yanlisKonular){
+        if(!Object.prototype.hasOwnProperty.call(den.yanlisKonular,dId))continue;
+        var ders=null;for(var j=0;j<DERSLER.length;j++){if(DERSLER[j].id===dId){ders=DERSLER[j];break;}}
+        var liste=den.yanlisKonular[dId];if(!Array.isArray(liste))continue;
+        for(var k=0;k<liste.length;k++)ykHtml+='<span class="ders-tag '+(ders?ders.tag:'')+'">'+liste[k]+'</span>';
+      }
+    }
+    h+='<div class="deneme-item" style="flex-direction:column;align-items:flex-start;gap:10px">'
+      +'<div style="display:flex;align-items:center;justify-content:space-between;width:100%">'
+      +'<div><div class="deneme-title">'+den.yayin+'</div><div class="deneme-meta">&#128197; '+den.tarih+(den.sure?' &#8226; '+den.sure+' dk':'')+'</div></div>'
+      +'<div style="display:flex;align-items:center;gap:12px">'
+      +'<div style="text-align:center"><div style="font-family:var(--font-mono);font-size:9px;color:var(--text-muted);letter-spacing:1px;text-transform:uppercase">TOPLAM NET</div>'
+      +'<div class="net-badge-val '+nc+'" style="font-family:var(--font-display);font-size:28px">'+den.toplamNet.toFixed(2)+'</div></div>'
+      +'<button class="btn-danger" onclick="silDeneme('+den.id+')">SİL</button></div></div>'
+      +'<div style="display:flex;gap:14px;flex-wrap:wrap">';
+    for(var j=0;j<DERSLER.length;j++){
+      var d=DERSLER[j],nd=(den.dersNetler&&den.dersNetler[d.id])?den.dersNetler[d.id]:null;if(!nd)continue;
+      h+='<div style="font-family:var(--font-mono);font-size:11px;color:var(--text-secondary)">'
+        +'<span class="ders-tag '+d.tag+'">'+d.ad+'</span> D:'+nd.dogru+' Y:'+nd.yanlis
+        +' &#8594; <strong style="color:'+(nd.net>=0?'var(--green)':'var(--red)')+'">'+nd.net.toFixed(2)+'</strong></div>';
+    }
+    h+='</div>'+(ykHtml?'<div style="margin-top:2px"><span style="font-family:var(--font-mono);font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-right:8px">Yanlış Konular:</span>'+ykHtml+'</div>':'')
+      +'</div>';
+  }
+  cont.innerHTML=h;
+}
+function silDeneme(id){
+  if(!confirm('Bu denemeyi silmek istediğinize emin misiniz?'))return;
+  var yeni=[];for(var i=0;i<denemeler.length;i++){if(denemeler[i].id!==id)yeni.push(denemeler[i]);}
+  denemeler=yeni;
+  try{localStorage.setItem('kpss_denemeler',JSON.stringify(denemeler));}catch(e){}
+  renderTumDenemeler();
+}
+
+/* ═══ CSV EXPORT ═══ */
+function exportCSV(){
+  if(!denemeler.length){alert('Dışa aktarılacak deneme bulunamadı!');return;}
+  var dH=[];for(var i=0;i<DERSLER.length;i++)dH.push(DERSLER[i].ad+' Dogru',DERSLER[i].ad+' Yanlis',DERSLER[i].ad+' Net');
+  var ykH=[];for(var i=0;i<DERSLER.length;i++)ykH.push(DERSLER[i].ad+' Yanlis Konular');
+  var header=['Tarih','Yayin','Sure dk'].concat(dH).concat(['Toplam Net']).concat(ykH);
+  var rows=[header];
+  for(var i=0;i<denemeler.length;i++){
+    var den=denemeler[i],row=[den.tarih,'"'+(den.yayin||'')+'"',den.sure||''];
+    for(var j=0;j<DERSLER.length;j++){var d=DERSLER[j],nd=(den.dersNetler&&den.dersNetler[d.id])?den.dersNetler[d.id]:{dogru:0,yanlis:0,net:0};row.push(nd.dogru,nd.yanlis,nd.net.toFixed(2));}
+    row.push(den.toplamNet.toFixed(2));
+    for(var j=0;j<DERSLER.length;j++){var d=DERSLER[j],kl=(den.yanlisKonular&&den.yanlisKonular[d.id])?den.yanlisKonular[d.id]:[];row.push('"'+(Array.isArray(kl)?kl.join('; '):'')+'"');}
+    rows.push(row);
+  }
+  var csv='\uFEFF';for(var i=0;i<rows.length;i++)csv+=rows[i].join(',')+'\n';
+  try{
+    var blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+    var url=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=url;a.download='KPSS_Denemeler_'+new Date().toISOString().slice(0,10)+'.csv';
+    document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
+  }catch(e){alert('İndirme hatası: '+e.message);}
+}
+
+/* ═══ KONU TAKİP ═══ */
+function buildKonuTree(){
+  var cont=document.getElementById('konu-tree');if(!cont)return;
+  var h='';
+  for(var i=0;i<DERSLER.length;i++){
+    var d=DERSLER[i],tam=0;
+    for(var j=0;j<d.konular.length;j++){if(tamamKonular[d.id+'_'+d.konular[j]])tam++;}
+    var pct=Math.round((tam/d.konular.length)*100);
+    h+='<div class="konu-section">'
+      +'<div class="konu-ders-hdr" onclick="toggleKonuList(\''+d.id+'\')">'
+      +'<span style="font-size:18px">'+d.emoji+'</span>'
+      +'<span class="konu-ders-name">'+d.ad+'</span>'
+      +'<span style="font-family:var(--font-mono);font-size:11px;color:var(--text-secondary)">'+tam+'/'+d.konular.length+'</span>'
+      +'<div class="konu-pbar"><div class="konu-pbar-fill" style="width:'+pct+'%;background:'+d.renk+'"></div></div>'
+      +'<span style="font-family:var(--font-mono);font-size:12px;color:'+d.renk+';min-width:36px;text-align:right">'+pct+'%</span>'
+      +'<span style="color:var(--text-muted);font-size:12px">&#9660;</span></div>'
+      +'<div class="konu-list" id="klist_'+d.id+'">';
+    for(var j=0;j<d.konular.length;j++){
+      var konu=d.konular[j],done=!!tamamKonular[d.id+'_'+konu];
+      h+='<div class="konu-item'+(done?' done':'')+'" data-ders="'+d.id+'" data-kidx="'+j+'" onclick="toggleKonu(this)">'
+        +'<div class="konu-cb">'+(done?'&#10003;':'')+'</div>'
+        +'<span class="konu-name">'+konu+'</span></div>';
+    }
+    h+='</div></div>';
+  }
+  cont.innerHTML=h;
+  updateKonuGenel();
+}
+function toggleKonuList(dersId){var el=document.getElementById('klist_'+dersId);if(el)el.classList.toggle('open');}
+function toggleKonu(el){
+  var dersId=el.getAttribute('data-ders'),kidx=parseInt(el.getAttribute('data-kidx'),10);
+  var ders=null;for(var i=0;i<DERSLER.length;i++){if(DERSLER[i].id===dersId){ders=DERSLER[i];break;}}
+  if(!ders||isNaN(kidx))return;
+  var konu=ders.konular[kidx];if(!konu)return;
+  var key=dersId+'_'+konu;
+  if(tamamKonular[key]){delete tamamKonular[key];}else{tamamKonular[key]=true;}
+  try{localStorage.setItem('kpss_konular',JSON.stringify(tamamKonular));}catch(e){}
+  buildKonuTree();
+  var listEl=document.getElementById('klist_'+dersId);if(listEl)listEl.classList.add('open');
+  var dash=document.getElementById('page-dashboard');if(dash&&dash.classList.contains('active'))renderMufredatBar();
+}
+function updateKonuGenel(){
+  var total=0;for(var i=0;i<DERSLER.length;i++)total+=DERSLER[i].konular.length;
+  var tam=Object.keys(tamamKonular).length,pct=total>0?Math.round((tam/total)*100):0;
+  var el=document.getElementById('konu-genel');if(el)el.textContent='%'+pct+' TAMAMLANDI';
+}
+
+// ─── PWA Service Worker ───────────────────────────────────────────────────────
+if('serviceWorker' in navigator){
+  window.addEventListener('load',function(){
+    navigator.serviceWorker.register('./sw.js')
+      .then(function(r){console.log('SW aktif:',r.scope);})
+      .catch(function(e){console.warn('SW hatası:',e);});
+  });
+}
+</script>
+</body>
+</html>
